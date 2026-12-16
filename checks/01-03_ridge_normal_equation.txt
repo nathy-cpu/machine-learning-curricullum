@@ -1,0 +1,28 @@
+# 01-03 Exercise 4 / Step 13: regularized linear regression.
+# J(w,b) = 1/(2m) ||X w + b - y||^2 + lambda/(2m) ||w||^2   (b not regularized), lambda = 2, m = 10.
+# Regularized normal equation: (Xtilde^T Xtilde + lambda D) theta = Xtilde^T y, Xtilde = [1 X],
+# theta = (b, w1, w2, w3), D = diag(0, 1, 1, 1).
+# Edge case: column 2 of X is an exact copy of column 0, so Xtilde^T Xtilde is singular (Cholesky must fail
+# for lambda = 0) but the regularized system is positive definite; the two duplicate weights come out equal.
+# Also: cost and gradient at a given (w, b): out.J, grad.w = 1/m X^T r + lambda/m w, grad.b = 1/m sum r
+# (gradient of the scalar cost J).
+# Suggested tolerance: relative 1e-10 (theta), 1e-12 (cost/gradient).
+tensor in.X 2 10 3
+-0.77200000000000002 -1.849 -0.77200000000000002 0.33200000000000002 -0.60599999999999998 0.33200000000000002
+0.83899999999999997 -0.42499999999999999 0.83899999999999997 0.54700000000000004 -0.86799999999999999 0.54700000000000004
+0.61299999999999999 1.0169999999999999 0.61299999999999999 -1.9410000000000001 0.071999999999999995 -1.9410000000000001
+0.37 0.54000000000000004 0.37 -1.125 0.73299999999999998 -1.125
+1.49 0.017999999999999999 1.49 -0.089999999999999997 0.23000000000000001 -0.089999999999999997
+tensor in.y 1 10
+0.92400000000000004 2.0190000000000001 3.3530000000000002 3.194 1.2969999999999999 -3.133
+1.2529999999999999 -1.8340000000000001 4.069 0.35199999999999998
+param in.lambda 2
+tensor out.theta 1 4
+1.0221663069753895 0.94719034553977577 -0.68024148373654014 0.94719034553977632
+tensor in.w 1 3
+0.5 -0.5 0.25
+param in.b 0.29999999999999999
+param out.J 1.2699066156250001
+tensor grad.w 1 3
+-1.1889998749999999 0.20820697499999999 -1.238999875
+param grad.b -0.77277499999999999

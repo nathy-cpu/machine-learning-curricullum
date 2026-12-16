@@ -1,0 +1,22 @@
+# 05-02 Step 5: clip_grad_norm over three parameter gradients g1 [2,3], g2 [4], g3 [3,1].
+#   total = sqrt(sum over all params of ||g_p||^2)  (returned value = the norm BEFORE clipping)
+#   if total > max_norm: every g_p <- g_p * max_norm / total   (no +1e-6 in the denominator)
+# Case 1: in.max_norm = 1 -> out.g1, out.g2, out.g3 (clipped; global norm becomes exactly 1, direction unchanged).
+# Case 2: in.max_norm2 = 10 > total -> gradients unchanged (out.case2_unchanged = 1 means "compare to inputs").
+# Tolerance: 1e-6 relative (float) / 1e-12 (double).
+tensor in.g1 2 2 3
+-1.8388671875 -2.27734375 -2.2783203125 2.3525390625 -1.0107421875 -3.44140625
+tensor in.g2 1 4
+1.671875 0.798828125 2.2998046875 0.9267578125
+tensor in.g3 2 3 1
+1.056640625 -1.4013671875 2.2158203125
+param in.max_norm 1
+param out.total_norm 7.0518962284963091
+tensor out.g1 2 2 3
+-0.26076208836840831 -0.32294062138880947 -0.3230791036449796 0.33360375511391166 -0.14332913513611398 -0.48801147074363832
+tensor out.g2 1 4
+0.23708162256331122 0.1132784855471896 0.3261257132807231 0.13141966110548034
+tensor out.g3 2 3 1
+0.14983780117611142 -0.19872203760417734 0.31421623925008946
+param in.max_norm2 10
+param out.case2_unchanged 1

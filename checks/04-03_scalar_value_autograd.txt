@@ -1,0 +1,21 @@
+# 04-03 Step 1 (scalar Value autograd) checkpoint expressions, in double.
+# Expression 1: f = tanh(a*b + c) at in.a, in.b, in.c.
+#   out.f1 = f, grad.f1.a = df/da, grad.f1.b = df/db, grad.f1.c = df/dc (seed df = 1).
+# Expression 2: f = (a + b)*(a - b) + a^2 at in.a2, in.b2 (a is used three times: gradients accumulate).
+#   out.f2, grad.f2.a = 4a, grad.f2.b = -2b.
+#   grad.f2.a_after_two_backwards: build the expression twice and call backward twice without zeroing
+#   the leaf gradient -> the gradient doubles.
+# Tolerance: double, 1e-12.
+param in.a 0.5
+param in.b -1.25
+param in.c 0.75
+param out.f1 0.12435300177159619
+param grad.f1.a -1.2306704136879918
+param grad.f1.b 0.4922681654751967
+param grad.f1.c 0.98453633095039339
+param in.a2 1.5
+param in.b2 -0.75
+param out.f2 3.9375
+param grad.f2.a 6
+param grad.f2.b 1.5
+param grad.f2.a_after_two_backwards 12

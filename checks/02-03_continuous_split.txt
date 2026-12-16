@@ -1,0 +1,32 @@
+# 02-03 Steps 4 and 5: best threshold for a continuous feature (with ties), classification and regression.
+# in.x has 12 values with ties (3.1 three times, 2.2 and 1.7 twice). Candidate thresholds = midpoints between
+# consecutive DISTINCT sorted values -> out.thresholds (9 candidates, ascending). Split: left = x < t,
+# right = x >= t (same as x <= t for midpoints). min_samples_leaf = 1.
+# Classification (in.y_class in {0,1}): out.ig[k] = information gain (entropy, base 2) at thresholds[k].
+# Regression (in.y_reg): out.var_reduction[k] = Var(node) - (w_l Var(left) + w_r Var(right)) with POPULATION
+# variances (divide by count) and w = fraction of examples.
+# out.best_threshold_class / out.best_threshold_reg = argmax (both unique);
+# out.leaf_mean_left / out.leaf_mean_right = mean of y_reg on each side of the best regression split.
+# Generator checked a running-sum sweep against brute force. Suggested tolerance: relative 1e-10.
+tensor in.x 1 12
+3.1000000000000001 0.40000000000000002 2.2000000000000002 3.1000000000000001 5 1.7
+2.2000000000000002 4.4000000000000004 0.90000000000000002 3.1000000000000001 1.7 4
+tensor in.y_class 1 12
+1 0 0 1 1 0
+1 1 0 0 0 1
+tensor in.y_reg 1 12
+7.5 1.2 3.2999999999999998 6.0999999999999996 9.4000000000000004 2
+4.0999999999999996 8.8000000000000007 1.8999999999999999 5.5 2.6000000000000001 8.0999999999999996
+tensor out.thresholds 1 7
+0.65000000000000002 1.3 1.9500000000000002 2.6500000000000004 3.5499999999999998 4.2000000000000002
+4.7000000000000002
+tensor out.ig 1 7
+0.088805639479456633 0.19087450462110944 0.45914791702724478 0.34997757835164589 0.31127812445913283 0.19087450462110944
+0.088805639479456633
+tensor out.var_reduction 1 7
+1.3416729797979796 2.4383472222222231 4.8568055555555567 6.3756250000000012 4.6252083333333349 3.294013888888891
+1.7268244949494953
+param out.best_threshold_class 1.9500000000000002
+param out.best_threshold_reg 2.6500000000000004
+param out.leaf_mean_left 2.5166666666666666
+param out.leaf_mean_right 7.5666666666666664

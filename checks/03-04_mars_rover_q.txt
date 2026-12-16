@@ -1,0 +1,38 @@
+# 03-04 Steps 2, 3, 5: Mars rover Q-values (course convention: reward of the state you are IN).
+# States are 0-based here: index 0..5 = course states 1..6. R = (100, 0, 0, 0, 0, 40); states 0 and 5 are terminal.
+# Actions: 0 = left (s -> s-1), 1 = right (s -> s+1). Q tables are 6 x 2 (row = state, column = action).
+# Terminal rows: Q(s, a) = R(s) for both actions.
+# Deterministic: Q(s,a) = R(s) + gamma max_a' Q(s', a').
+# Misstep p: with probability p the rover moves the OPPOSITE way:
+# Q(s,a) = R(s) + gamma [(1-p) max_a' Q(s_intended, a') + p max_a' Q(s_opposite, a')].
+# out.Q_g05_p0 (gamma 0.5), out.Q_g09_p0 (gamma 0.9), out.Q_g05_p01 (gamma 0.5, p 0.1), out.Q_g09_p01.
+# Note: with a misstep the optimal values max_a Q(s,a) all drop, but Q of the NON-greedy action can rise
+# (e.g. Q(state 1, right) goes from 12.5 to 14.56 at gamma 0.5, because slipping left now reaches the 100).
+# Greedy policies (argmax over actions, rows 1..4): out.policy_* (0 = left, 1 = right; terminal rows -1).
+# Returns of fixed policies with gamma = 0.5 (Step 2): out.return_always_left[s], out.return_always_right[s]
+# (start in s, collect R(s), keep moving until a terminal is reached, its reward included).
+# Value iteration cross-checked with exact policy evaluation (linear solve). Suggested tolerance: relative 1e-12.
+tensor out.Q_g05_p0 2 6 2
+100 100 50 12.5 25 6.25
+12.5 10 6.25 20 40 40
+tensor out.policy_g05_p0 1 6
+-1 0 0 0 1 -1
+tensor out.Q_g09_p0 2 6 2
+100 100 90 72.900000000000006 81 65.610000000000014
+72.900000000000006 59.049000000000014 65.610000000000014 36 40 40
+tensor out.policy_g09_p0 1 6
+-1 0 0 0 0 -1
+tensor out.Q_g05_p01 2 6 2
+100 100 46.062634096411628 14.563706867704663 21.252681928232587 7.0236009684467469
+10.489931696947032 9.3986575595929391 6.7204692636261649 18.524496584847352 40 40
+tensor out.policy_g05_p01 1 6
+-1 0 0 0 1 -1
+tensor out.Q_g09_p01 2 6 2
+100 100 87.962823360939964 71.665410248459608 77.364704010443958 62.95000789522787
+67.94241208980651 54.455839933062016 58.633353792743272 38.514817088082587 40 40
+tensor out.policy_g09_p01 1 6
+-1 0 0 0 0 -1
+tensor out.return_always_left 1 6
+100 50 25 12.5 6.25 40
+tensor out.return_always_right 1 6
+100 2.5 5 10 20 40

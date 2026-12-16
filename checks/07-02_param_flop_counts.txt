@@ -1,0 +1,33 @@
+# 07-02 Steps 3, 7, 10: parameter and multiply-add (MAC) counts for model_summary.
+# Conventions: conv MACs = H_out*W_out*C_out*(C_in/groups)*f^2 ; linear MACs = in*out ; BN/ReLU/pool/add cost 0 MACs.
+# Convs followed by BN have NO bias (ResNet); LeNet convs and all Linear layers have a bias. BN has 2C params (gamma, beta;
+# running stats are buffers, not parameters).
+# block.*: one BasicBlock 16 -> 32, stride 2, projection shortcut (1x1 conv stride 2 + BN), input 16x32x32 -> 32x16x16.
+#   rows of out.block.layers: [params, MACs] for conv1, bn1, conv2, bn2, proj, bn_proj.
+# resnet20.*: CIFAR ResNet-20 (n = 3), widths 16-32-64, projection shortcuts at the first block of stages 2 and 3,
+#   stem conv 3->16 + BN, GAP, FC 64->10 (with bias), input 3x32x32.
+#   params_no_bn = conv + FC weights (the guide's ~270,900); bn_params = all BN gammas/betas INCLUDING the two
+#   projection BNs (out.resnet20.bn_params_projection is their share); params_total = sum.
+# lenet.*: 07-01's modern LeNet-5 (61,706 params, ~0.42M MACs).
+# separable.*: 6x6x3 input, 3x3 filters, 5 output channels, valid: normal vs depthwise + pointwise MACs.
+# inception.*: 28x28x192 -> 28x28x32 with a 5x5 same conv, directly vs through a 1x1 bottleneck to 16 channels.
+# Tolerance: exact integers.
+tensor out.block.layers 2 6 2
+4608 1179648 64 0 9216 2359296
+64 0 512 131072 64 0
+param out.block.params 14528
+param out.block.macs 3670016
+param out.resnet20.params_no_bn 270906
+param out.resnet20.bn_params 1568
+param out.resnet20.bn_params_projection 192
+param out.resnet20.params_total 272474
+param out.resnet20.macs 40813184
+param out.lenet.params 61706
+param out.lenet.macs 416520
+param out.separable.normal_macs 2160
+param out.separable.depthwise_macs 432
+param out.separable.pointwise_macs 240
+param out.separable.ratio 0.31111111111111112
+param out.inception.direct_macs 120422400
+param out.inception.bottleneck_1x1_macs 2408448
+param out.inception.bottleneck_5x5_macs 10035200

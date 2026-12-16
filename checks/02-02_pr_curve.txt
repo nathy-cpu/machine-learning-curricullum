@@ -1,0 +1,40 @@
+# 02-02 Step 12: precision_recall_curve and average_precision.
+# in.scores / in.labels (1 = positive), 14 examples, with TIES (0.40 appears three times with mixed labels,
+# 0.66 twice). One curve point per DISTINCT score, thresholds in DESCENDING order; at threshold t an
+# example is flagged positive iff score >= t (all tied examples enter together).
+# out.threshold, out.TP, out.FP, out.precision = TP/(TP+FP), out.recall = TP/(#positives), out.f1
+# (all length 11). Precision is always defined here (every threshold flags >= 1 example).
+# out.ap = sum_k (R_k - R_{k-1}) P_k with R_0 = 0 (step-sum, no interpolation) -- equivalently the mean,
+# over positives, of the precision at that positive's score.
+# out.best_threshold / out.best_f1 = the threshold with the maximal F1 (unique here). out.positive_rate = 6/14.
+# Suggested tolerance: exact for counts, relative 1e-12 otherwise.
+tensor in.scores 1 14
+0.91000000000000003 0.40000000000000002 0.75 0.40000000000000002 0.12 0.66000000000000003
+0.40000000000000002 0.050000000000000003 0.82999999999999996 0.27000000000000002 0.66000000000000003 0.33000000000000002
+0.57999999999999996 0.17999999999999999
+tensor in.labels 1 14
+1 0 0 1 0 1
+0 0 1 1 0 0
+0 1
+tensor out.threshold 1 11
+0.91000000000000003 0.82999999999999996 0.75 0.66000000000000003 0.57999999999999996 0.40000000000000002
+0.33000000000000002 0.27000000000000002 0.17999999999999999 0.12 0.050000000000000003
+tensor out.TP 1 11
+1 2 2 3 3 4
+4 5 6 6 6
+tensor out.FP 1 11
+0 0 1 2 3 5
+6 6 6 7 8
+tensor out.precision 1 11
+1 1 0.66666666666666663 0.59999999999999998 0.5 0.44444444444444442
+0.40000000000000002 0.45454545454545453 0.5 0.46153846153846156 0.42857142857142855
+tensor out.recall 1 11
+0.16666666666666666 0.33333333333333331 0.33333333333333331 0.5 0.5 0.66666666666666663
+0.66666666666666663 0.83333333333333337 1 1 1
+tensor out.f1 1 11
+0.2857142857142857 0.5 0.44444444444444442 0.54545454545454541 0.5 0.53333333333333333
+0.5 0.58823529411764708 0.66666666666666663 0.63157894736842102 0.59999999999999998
+param out.ap 0.66649831649831648
+param out.best_threshold 0.17999999999999999
+param out.best_f1 0.66666666666666663
+param out.positive_rate 0.42857142857142855

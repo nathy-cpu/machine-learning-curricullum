@@ -1,0 +1,33 @@
+# 08-04 Step 1 (WAV reader/writer). Files are given as hex strings (text in.*_hex, 2 hex digits per byte).
+# All are RIFF/WAVE, PCM (format 1), mono, 16 kHz, 16-bit, little-endian.
+# Decoding: int16 s -> float s / 32768 (range [-1, 1)).
+# fileA: the minimal 44-byte header + 8 samples (also exactly what write_wav should emit for those
+#   samples: RIFF size = 36 + data bytes, fmt size 16, byte rate 32000, block align 2).
+# fileB: an odd-sized LIST chunk (5 bytes + 1 pad byte) between 'fmt ' and 'data'; the reader must skip
+#   it including the pad byte. RIFF size = file length - 8.
+# Writer float -> int16 convention used here: s = round_half_away_from_zero(x * 32768), clamped to
+#   [-32768, 32767] (so 1.0 -> 32767 and reading-then-writing is bit-exact). out.write_int16 lists the
+#   results for in.write_floats; out.fileC_hex is write_wav of those floats.
+#   (Scaling by 32767 or truncating instead of rounding gives different values, e.g. for 0.1.)
+# Tolerance: exact (integers / bytes); floats are exact in float32 too.
+text in.fileA_hex 524946463400000057415645666d74201000000001000100803e0000007d000002001000646174611000000000000100ffffff7f0080e803c7cf0001
+param out.fileA_num_samples 8
+tensor out.fileA_int16 1 8
+0 1 -1 32767 -32768 1000
+-12345 256
+tensor out.fileA_float 1 8
+0 3.0517578125e-05 -3.0517578125e-05 0.999969482421875 -1 0.030517578125
+-0.376739501953125 0.0078125
+text in.fileB_hex 524946463c00000057415645666d74201000000001000100803e0000007d0000020010004c49535405000000494e464f7800646174610a0000000300fdff204ee0b10700
+param out.fileB_riff_size 60
+tensor out.fileB_int16 1 5
+3 -3 20000 -20000 7
+tensor out.fileB_float 1 5
+9.1552734375e-05 -9.1552734375e-05 0.6103515625 -0.6103515625 0.000213623046875
+tensor in.write_floats 1 12
+0 0.5 -0.5 0.10000000000000001 -0.10000000000000001 0.25002999999999997
+0.99999000000000005 1 1.5 -1 -2 3.0517578125e-05
+tensor out.write_int16 1 12
+0 16384 -16384 3277 -3277 8193
+32767 32767 32767 -32768 -32768 1
+text out.fileC_hex 524946463c00000057415645666d74201000000001000100803e0000007d00000200100064617461180000000000004000c0cd0c33f30120ff7fff7fff7f008000800100

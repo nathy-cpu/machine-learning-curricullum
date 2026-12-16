@@ -1,0 +1,9 @@
+# datasets (keep only the README)
+data/*
+!data/README.md
+# build output and generated plots/models
+build/
+**/out/
+*.bin
+__pycache__/
+.scratch/

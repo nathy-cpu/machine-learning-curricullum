@@ -1,0 +1,40 @@
+# 04-03 Step 7: fused, numerically stable losses (scalar mean over the batch), forward and gradient.
+# Part 1: softmax cross-entropy, logits in.Z [6,3] (rows 0,1 are {1000, 0, -1000}, row 2 is all zeros),
+#   integer labels in.y [6] (0-based). Per-row loss = logsumexp(Z_i) - Z_{i,y_i} (max-subtracted);
+#   out.ce_rows [6], out.ce_loss = mean over the 6 rows, out.softmax = row-wise softmax (forward-only op),
+#   grad.Z = (softmax(Z) - onehot(y)) / 6 = gradient of the scalar loss (seed 1).
+#   Expected: row 0 loss ~ 0 (label 0), row 1 loss = 1000 (label 1), row 2 loss = ln 3.
+# Part 2: BCE with logits, in.z [8,1], targets in.yb [8,1]. Per-element loss
+#   max(z,0) - z*y + log(1 + exp(-|z|)); out.bce_rows [8,1], out.bce_loss = mean,
+#   grad.z = (sigmoid(z) - y) / 8 (gradient of the scalar mean loss). Includes z = +-1000, +-30, 0.
+# Tolerance: float32: |got - expected| <= 1e-5 + 1e-4*|expected|; double build: <= 1e-10 + 1e-9*|expected|. (Losses of size 1000 in float32 carry ~1e-4 absolute error; compare relatively.)
+tensor in.Z 2 6 3
+1000 0 -1000 1000 0 -1000
+0 0 0 2.6298828125 2.048828125 -0.9833984375
+-3.3828125 1.6650390625 -0.21875 0.15234375 2.11328125 -1.0107421875
+tensor in.y 1 6
+0 1 2 1 0 2
+tensor out.ce_rows 1 6
+0 1000 1.0986122886681098 1.0424409111537369 5.1949225068345166 3.2935183246360018
+param out.ce_loss 168.4382490052154
+tensor out.softmax 2 6 3
+1 0 0 1 0 0
+0.33333333333333331 0.33333333333333331 0.33333333333333331 0.63040915144751897 0.3525929825768998 0.016997865975581287
+0.0055446459705119069 0.86323273377206988 0.13122262025741813 0.1187859212424988 0.84409107019217366 0.037123008565327478
+tensor grad.Z 2 6 3
+0 0 0 0.16666666666666666 -0.16666666666666666 0
+0.055555555555555552 0.055555555555555552 -0.11111111111111112 0.10506819190791983 -0.10790116957051669 0.002832977662596881
+-0.16574255900491469 0.14387212229534499 0.021870436709569688 0.019797653540416467 0.14068184503202893 -0.16047949857244542
+tensor in.z 2 8 1
+1000 -1000 30 -30 0 0
+1.98828125 -0.2900390625
+tensor in.yb 2 8 1
+0 0 1 1 1 0
+1 0
+tensor out.bce_rows 2 8 1
+1000 0 9.3576229688397368e-14 30.000000000000092 0.69314718055994529 0.69314718055994529
+0.12833215110090113 0.55860632952014788
+param out.bce_loss 129.00915410521765
+tensor grad.z 2 8 1
+0.125 0 -1.1685097334179773e-14 -0.1249999999999883 -0.0625 0.0625
+-0.01505485207432701 0.053499287993578219

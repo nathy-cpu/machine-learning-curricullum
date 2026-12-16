@@ -1,0 +1,19 @@
+# 08-05 Step 7 (character GPT parameter count). Config from the guide: V = 65, d = 128, 4 pre-LN blocks,
+# h = 4 (heads do not change the count), FFN 512, context 128, LEARNED positional embedding
+# Embedding(128, 128), final LN, output head Linear(128, 65) with bias, no weight tying.
+# Every Linear has a bias; LayerNorm has gamma and beta (2d).
+# Per block: W_qkv 3d^2 + 3d, W_o d^2 + d, FFN 4d*d + 4d + 4d*d + d, two LNs 4d  ->  12 d^2 + 13 d.
+# Total = 4 (12 d^2 + 13 d) + V d (token emb) + 128 d (pos emb) + 2d (final LN) + (d V + V) (head).
+# Variants: weight tying removes V d = 8320 (head bias stays); sinusoidal PE removes 16384;
+# no biases in the attention/FFN Linears removes 4 * (3d + d + 4d + d) = 4608.
+# out.nonembedding = blocks + final LN (the N_p of the 6 N_p FLOP estimate, excluding the head).
+# Tolerance: exact.
+param out.params_per_block 198272
+param out.params_blocks 793088
+param out.params_tok_emb 8320
+param out.params_pos_emb 16384
+param out.params_final_ln 256
+param out.params_head 8385
+param out.params_total 826433
+param out.nonembedding 793344
+param out.params_total_tied 818113

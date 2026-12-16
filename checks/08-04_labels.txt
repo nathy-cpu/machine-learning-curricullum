@@ -1,0 +1,74 @@
+# 08-04 Steps 3, 5, 7 (frame / output-step arithmetic and per-step labels).
+# STFT frames without padding: n_frames(n) = 1 + floor((n - 400) / 160)  (out.num_frames for in.num_samples).
+# Conv1d k = 15, s = 4, no padding: T_y = floor((T_x - 15) / 4) + 1  (out.Ty for in.Tx).
+# Labels for a 10 s clip (160000 samples -> T_x = 998 frames -> T_y = 246 steps), positives ending at
+# sample indices in.end_samples. Conversion used (sample -> frame -> step, as in the guide's Step 5):
+#   frame = floor(end / 160)  (the last frame that STARTS at or before the end sample),
+#   step  = floor(frame / 4)  (= floor(end / 640)),
+#   y[step .. step + 9] = 1 (10 steps), cut at T_y; overlapping windows just stay 1.
+# The guide leaves this mapping open; the course notebook instead uses step = floor(end * T_y / N)
+#   (out.step_course) and starts the 1s at step + 1. The two differ by up to ~4 steps at the end of the clip,
+#   so the unit test 'within one output step' depends on which mapping you pick.
+# Tolerance: exact (integers).
+tensor in.num_samples 1 5
+400 559 560 16000 160000
+tensor out.num_frames 1 5
+1 1 2 98 998
+tensor in.Tx 1 6
+15 18 19 98 998 1000
+tensor out.Ty 1 6
+1 1 2 21 246 247
+param in.clip_samples 160000
+param out.clip_Tx 998
+param out.clip_Ty 246
+tensor in.end_samples 1 4
+23456 70000 75000 153700
+tensor out.end_frame 1 4
+146 437 468 960
+tensor out.end_step 1 4
+36 109 117 240
+tensor out.step_course 1 4
+36 107 115 236
+tensor out.y 1 246
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+1 1 1 1 1 1
+1 1 1 1 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 1 1 1 1 1
+1 1 1 1 1 1
+1 1 1 1 1 1
+1 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+1 1 1 1 1 1
+param out.num_positive_steps 34

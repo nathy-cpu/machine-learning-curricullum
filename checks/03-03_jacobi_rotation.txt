@@ -1,0 +1,25 @@
+# 03-03 Step 2 (Exercise): ONE Jacobi rotation on the pair (p, q) = (0, 1) of the symmetric in.A (4 x 4).
+# tau = (a_qq - a_pp) / (2 a_pq), t = sgn(tau) / (|tau| + sqrt(1 + tau^2)) (sgn(0) = +1), c = 1/sqrt(1+t^2), s = t c.
+# Rotation matrix J = identity except J[p][p] = c, J[q][q] = c, J[p][q] = s, J[q][p] = -s
+# (Numerical Recipes 11.1 convention). out.A_rot = J^T A J (a_pq set exactly to 0; it is ~1e-17 otherwise).
+# Check: a'_pp = a_pp - t a_pq, a'_qq = a_qq + t a_pq; only rows/columns p and q change.
+# out.V_rot = J (the eigenvector accumulator after this first rotation, starting from V = I; V <- V J).
+# Suggested tolerance: relative 1e-12 (absolute 1e-14).
+tensor in.A 2 4 4
+-0.38400000000000001 -1.1140000000000001 -0.92400000000000004 -0.122 -1.1140000000000001 -1.72
+-0.91600000000000004 1.71 -0.92400000000000004 -0.91600000000000004 -0.81899999999999995 -0.95399999999999996
+-0.122 1.71 -0.95399999999999996 0.42599999999999999
+param in.p 0
+param in.q 1
+param out.tau 0.59964093357271087
+param out.t 0.56636474789541658
+param out.c 0.87013484783499195
+param out.s 0.4928137037290819
+tensor out.A_rot 2 4 4
+0.24693032915549404 0 -0.35258724678369358 -0.94886788481259909 0 -2.3509303291554939
+-1.2524033828625243 1.4278073179428883 -0.35258724678369358 -1.2524033828625243 -0.81899999999999995 -0.95399999999999996
+-0.94886788481259909 1.4278073179428883 -0.95399999999999996 0.42599999999999999
+tensor out.V_rot 2 4 4
+0.87013484783499195 0.4928137037290819 0 0 -0.4928137037290819 0.87013484783499195
+0 0 0 0 1 0
+0 0 0 1

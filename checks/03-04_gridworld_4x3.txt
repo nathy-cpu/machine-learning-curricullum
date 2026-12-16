@@ -1,0 +1,14 @@
+# 03-04 Steps 6-7: AIMA 4x3 gridworld, value iteration with gamma = 1, living reward -0.04, course convention
+# V(s) = R(s) + max_a sum_s' P(s'|s,a) V(s'), terminal V = R (+1 at (4,3), -1 at (4,2)), wall at (2,2).
+# Moves: intended direction with prob 0.8, each perpendicular direction 0.1; bumping a wall/edge stays put.
+# out.V is 3 x 4 laid out like the picture: row 0 = top row y=3, row 2 = bottom row y=1; column c = x-1.
+# The wall cell (row 1, col 1) is written as 0 (it is not a state).
+# out.policy (same layout): 0 = up, 1 = right, 2 = down, 3 = left; -1 for terminals and the wall.
+# Converged to 1e-15 and checked against exact policy evaluation and AIMA's published utilities (0.705 at (1,1)).
+# Suggested tolerance: absolute 1e-9.
+tensor out.V 2 3 4
+0.81155821917808224 0.86780821917808226 0.9178082191780822 1 0.76155821917808231 0
+0.66027397260273979 -1 0.70530821917808229 0.65530821917808224 0.6114155251141552 0.38792491121258205
+tensor out.policy 2 3 4
+1 1 1 -1 0 -1
+0 -1 0 3 3 3

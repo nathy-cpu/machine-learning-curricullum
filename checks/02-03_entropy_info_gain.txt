@@ -1,0 +1,31 @@
+# 02-03 Step 2: entropy (base 2), information gain, best binary split.
+# H(p) = -p log2 p - (1-p) log2(1-p), H(0) = H(1) = 0. IG = H(root) - (w_left H(left) + w_right H(right)),
+# w = fraction of the node's examples. Labels y in {0,1}; 10 examples.
+# in.X_binary: three binary features; split "left" = feature == 1 (IG is symmetric anyway).
+# out.ig_binary[j] = IG of splitting on binary feature j.
+# in.cat: one categorical feature with values 0,1,2. out.ig_onehot[k] = IG of the binary split cat == k
+# (one-hot column k); out.ig_multiway = IG of the 3-way split (H(root) - sum_k w_k H(child_k)).
+# out.best_split_index: argmax over the 6 binary candidates [binary0, binary1, binary2, cat==0, cat==1, cat==2].
+# Also the guide's Exercise 1: out.ex1_ig_A = 1 - H(0.75), out.ex1_ig_B = 1 - 0.75 H(1/3).
+# Suggested tolerance: relative 1e-12.
+tensor in.X_binary 2 10 3
+1 1 1 0 0 1
+0 1 0 1 0 1
+1 1 1 1 1 0
+0 0 0 1 1 0
+0 1 0 0 1 0
+tensor in.cat 1 10
+0 1 2 0 0 1
+2 0 1 2
+tensor in.y 1 10
+1 1 0 0 1 1
+0 1 0 0
+param out.H_root 1
+tensor out.ig_binary 1 3
+0.27807190511263769 0.034851554559677034 0.12451124978365313
+tensor out.ig_onehot 1 3
+0.12451124978365313 0.034851554559677034 0.3958156020033583
+param out.ig_multiway 0.40000000000000002
+param out.best_split_index 5
+param out.ex1_ig_A 0.18872187554086717
+param out.ex1_ig_B 0.31127812445913283

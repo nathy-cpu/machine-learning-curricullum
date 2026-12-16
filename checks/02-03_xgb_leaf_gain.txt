@@ -1,0 +1,52 @@
+# 02-03 Exercise 2 / Steps 10-11: XGBoost-style gradients, leaf weights and split gain (logistic loss).
+# in.y (0/1), in.yhat = current raw scores (log-odds), in.x one continuous feature. 8 examples.
+# out.base_score = log(ybar/(1-ybar)) (prior log-odds; shown for reference, in.yhat is NOT equal to it).
+# p = sigmoid(yhat), out.g = p - y, out.h = p (1 - p).
+# lambda = 1, gamma = 0.1, min_child_weight = 0 (no constraint).
+# Candidate thresholds = midpoints of consecutive sorted x (out.thresholds, 7), left = x < t.
+# Gain(t) = 1/2 [G_L^2/(H_L+lambda) + G_R^2/(H_R+lambda) - (G_L+G_R)^2/(H_L+H_R+lambda)] - gamma -> out.gain
+# Best split (unique, positive gain): out.best_threshold, out.G_L, out.H_L, out.G_R, out.H_R,
+# leaf weights out.w_L = -G_L/(H_L+lambda), out.w_R = -G_R/(H_R+lambda),
+# and out.w_parent = -(G_L+G_R)/(H_L+H_R+lambda) (the weight if the node stayed a leaf).
+# Squared-error check (lambda = 0): in.y_reg, in.pred_reg, g = pred - y, h = 1; for the LEFT child of the best
+# split above, out.w_sq_left = -G/H = mean residual (y - pred) of the left examples.
+# Suggested tolerance: relative 1e-12.
+tensor in.y 1 8
+1 0 0 1 0 0
+1 0
+tensor in.yhat 1 8
+-0.433 -0.155 0.111 -0.26500000000000001 -0.52500000000000002 -0.79600000000000004
+0.042000000000000003 -0.039
+tensor in.x 1 8
+0.69999999999999996 2.8999999999999999 1.3999999999999999 0.20000000000000001 3.7999999999999998 2.1000000000000001
+1.1000000000000001 4.5
+param in.lambda 1
+param in.gamma 0.10000000000000001
+param out.base_score -0.51082562376599072
+tensor out.g 1 8
+-0.60658981273117851 0.461327394793492 0.5277215427491645 -0.56586500289548169 0.37168381170463383 0.31088180720848063
+-0.48950154322777517 0.4902512356245618
+tensor out.h 1 8
+0.2386386118219323 0.24850442960654159 0.24923151606760624 0.24566180139357818 0.23353495582134814 0.2142343091552697
+0.24988978240540172 0.24990496159315215
+tensor out.thresholds 1 7
+0.44999999999999996 0.90000000000000002 1.25 1.75 2.5 3.3499999999999996
+4.1500000000000004
+tensor out.gain 1 7
+0.1974808885407893 0.89228391577713273 1.7181301247679279 0.86772737708359249 0.51709035662439551 0.13454549436414237
+-0.046489255110929766
+param out.best_threshold 1.25
+param out.G_L -1.6619563588544353
+param out.H_L 0.73419019562091226
+param out.G_R 2.161865792080333
+param out.H_R 1.1954101722439177
+param out.w_L 0.95834722341939305
+param out.w_R -0.98472067744438885
+param out.w_parent -0.17064082825407512
+tensor in.y_reg 1 8
+2.9239999999999999 0.78900000000000003 3.1379999999999999 2.8220000000000001 0.36599999999999999 1.304
+2.5350000000000001 3.2229999999999999
+tensor in.pred_reg 1 8
+0.96599999999999997 2.222 0.89300000000000002 1.1779999999999999 1.2470000000000001 2.1320000000000001
+0.98199999999999998 1.833
+param out.w_sq_left 1.7183333333333335

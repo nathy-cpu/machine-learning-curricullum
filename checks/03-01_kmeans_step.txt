@@ -1,0 +1,29 @@
+# 03-01 Step 2: k-means steps from a given initialization (K = 3, 12 points in 2-D).
+# Initial centroids = rows 0, 1, 2 of in.X (in.init_centroids). Cluster ids are 0-based.
+# Distortion J = 1/m sum_i ||x_i - mu_{c_i}||^2 (squared Euclidean, averaged over m = 12).
+# Iteration 1: assignment step -> out.assign_1; J with the OLD (initial) centroids -> out.J_after_assign_1;
+# move step -> out.centroids_1 (cluster means); J after the move -> out.J_after_move_1.
+# Then repeat (assign, move) until no assignment changes: out.J_history[t] = J after the t-th move step
+# (out.J_history[0] = out.J_after_move_1); out.final_assign, out.final_centroids. No ties, no empty clusters.
+# Suggested tolerance: exact for assignments, relative 1e-12 otherwise.
+tensor in.X 2 12 2
+2.04 4.4180000000000001 3.718 4.4050000000000002 1.004 1.0800000000000001
+0.76800000000000002 4.7939999999999996 2.0800000000000001 5.2549999999999999 0.32700000000000001 -0.21299999999999999
+2.77 0.35999999999999999 5.4109999999999996 2.29 4.8760000000000003 0.27200000000000002
+-0.91900000000000004 -1.1299999999999999 -0.184 0.67600000000000005 1.6990000000000001 1.4630000000000001
+tensor in.init_centroids 2 3 2
+2.04 4.4180000000000001 3.718 4.4050000000000002 1.004 1.0800000000000001
+tensor out.assign_1 1 12
+0 1 2 0 0 2
+2 1 2 2 2 2
+param out.J_after_assign_1 3.4999906666666667
+tensor out.centroids_1 2 3 2
+1.6293333333333333 4.8223333333333329 4.5644999999999998 3.3475000000000001 1.3675714285714287 0.35828571428571437
+param out.J_after_move_1 2.7301969563492059
+tensor out.J_history 1 3
+2.7301969563492059 2.0636319027777779 1.6920961388888889
+tensor out.final_assign 1 12
+0 0 2 0 0 2
+2 1 1 2 2 2
+tensor out.final_centroids 2 3 2
+2.1515 4.718 5.1434999999999995 1.2810000000000001 0.78283333333333338 0.3726666666666667

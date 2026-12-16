@@ -1,0 +1,28 @@
+# 06-03 Step 6: bce_with_logits_masked(logits, targets, mask). 3 examples x 4 tasks.
+#   per entry  L_ij = max(z,0) - z*y + log(1 + exp(-|z|))   (stable form; includes logits +-30)
+#   J = sum_ij M_ij L_ij / K,  K = sum_ij M_ij   (normalized by the number of UNMASKED entries, here K = 9)
+#   grad.z = M * (sigmoid(z) - y) / K   (gradient of the scalar J)
+# in.mask: 1 = label known, 0 = unknown. Masked targets hold arbitrary values (0.37 ...) that must not matter;
+# their gradient is exactly 0.
+# Extra cases: out.loss_all_ones = J with an all-ones mask and in.y_all_ones (= mean over all 12 entries);
+# all-zeros mask: J = 0 and gradient all 0 (guard the division by K = 0) -> out.loss_all_zeros = 0.
+# Tolerance: float32: |got - expected| <= 1e-5 + 1e-4*|expected|; double build: <= 1e-10 + 1e-9*|expected|.
+tensor in.z 2 3 4
+-3.708984375 30 0.6435546875 2.3828125 3.408203125 2.8486328125
+4.6357421875 -30 30 -0.0615234375 -1.962890625 0.376953125
+tensor in.y 2 3 4
+0 0 0.3701171875 1 0.8095703125 1
+1 1 1 1 1 0.1201171875
+tensor in.mask 2 3 4
+1 1 0 1 0 1
+1 1 1 1 1 0
+param out.K 9
+param out.loss 6.9996823680867992
+tensor grad.z 2 3 4
+0.0026573763444287259 0.11111111111110072 0 -0.0093880837750010236 0 -0.0060835591019663526
+-0.00106730453145666 -0.11111111111110071 -1.0386753185937576e-14 -0.057264001073371547 -0.097427271557786257 0
+tensor in.y_all_ones 2 3 4
+0 0 1 1 1 1
+1 1 1 1 1 1
+param out.loss_all_ones 5.3311920628418994
+param out.loss_all_zeros 0

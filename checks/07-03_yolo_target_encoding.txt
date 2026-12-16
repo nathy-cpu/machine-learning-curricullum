@@ -1,0 +1,157 @@
+# 07-03 Step 8: YOLO target encoding for one scene. Grid S = 6, A = 2 anchors, C = 4 classes.
+# in.objects [5,5]: rows (cx, cy, w, h, class) in NORMALIZED image coordinates (multiples of 1/64).
+# in.anchors [2,2]: rows (p_w, p_h) in GRID units (1 unit = one cell = 1/S of the image).
+# Encoding (grid units: g = normalized * S):
+#   cell column c_x = floor(g_x), cell row c_y = floor(g_y)
+#   anchor = argmax over anchors of the centred IoU min(w1,w2)min(h1,h2) / (w1 h1 + w2 h2 - min(w1,w2)min(h1,h2))
+#   targets: tau_x = g_x - c_x, tau_y = g_y - c_y (targets for sigmoid(t_x), sigmoid(t_y)),
+#            tau_w = ln(g_w / p_w), tau_h = ln(g_h / p_h)  (targets for t_w, t_h)
+# out.target [S, S, A, 5 + C] indexed [c_y (row), c_x (col), anchor, k] with k = (objectness, tau_x, tau_y, tau_w, tau_h,
+#   one-hot class c_0..c_3). Slots without an object are all 0. out.pos_mask [S, S, A] (1 = slot owns an object).
+# Collision rule: if two objects land in the same (cell, anchor) slot, keep the LARGER one (area g_w*g_h).
+# Here objects 0 and 2 collide in cell (row 2, col 1), anchor 0; object 2 is larger and wins -> out.collisions = 1.
+# Objects 1 and 3 share cell (row 1, col 4) but use different anchors (no collision).
+# out.assign [5,3]: (row, col, anchor) per object (before collision resolution); out.anchor_iou [5,2]: centred IoUs.
+# Self-check done in the generator: decoding the targets (b_x = (tau_x + c_x)/S, b_w = p_w e^{tau_w}/S, ...) gives
+# back objects 1..4 exactly (object 0 is the dropped collision).
+# Tolerance: 1e-6 (float) / 1e-12 (double).
+param in.S 6
+param in.C 4
+tensor in.objects 2 5 5
+0.296875 0.453125 0.203125 0.1875 0 0.71875
+0.203125 0.40625 0.15625 1 0.25 0.40625
+0.25 0.21875 2 0.75 0.25 0.125
+0.140625 3 0.953125 0.921875 0.078125 0.09375
+3
+tensor in.anchors 2 2 2
+1.25 1.25 2.5 1
+tensor out.assign 2 5 3
+2 1 0 1 4 1
+2 1 0 1 4 0
+5 5 0
+tensor out.anchor_iou 2 5 2
+0.87749999999999995 0.45949926362297494 0.43795620437956206 0.9140625 0.79365079365079361 0.50526315789473686
+0.40500000000000003 0.25312499999999999 0.16875000000000001 0.10546875
+param out.collisions 1
+tensor out.pos_mask 3 6 6 2
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 1 1 0 0
+0 0 1 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 1 0
+tensor out.target 4 6 6 2 9
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+1 0.5 0.5 -0.51082562376599072 -0.39304258810960718 0
+0 0 1 1 0.3125 0.21875
+-0.025317807984289897 -0.064538521137571178 0 1 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+1 0.5 0.4375 0.18232155679395459 0.048790164169432049 0
+0 1 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+1 0.71875 0.53125 -0.98082925301172619 -0.79850769621777162 0
+0 0 1 0 0 0
+0 0 0 0 0 0

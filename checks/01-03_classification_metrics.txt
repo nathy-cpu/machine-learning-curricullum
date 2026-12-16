@@ -1,0 +1,45 @@
+# 01-03 Step 7: accuracy, confusion matrix, precision, recall, F1, log-loss from probabilities.
+# Positive class = 1. Prediction rule: yhat = 1 iff prob >= threshold (note the >=: in.prob contains 0.5
+# and 0.3 exactly, which are predicted positive at thresholds 0.5 and 0.3 respectively).
+# For each threshold T in {0.5, 0.3} (suffix _t50 / _t30):
+#   out.yhat, out.TP, out.FP, out.FN, out.TN, out.accuracy, out.precision = TP/(TP+FP),
+#   out.recall = TP/(TP+FN), out.f1 = 2PR/(P+R),
+#   out.confusion = 2x2 matrix, rows = TRUE class (0, 1), columns = PREDICTED class (0, 1):
+#       [[TN, FP], [FN, TP]]
+# out.log_loss = -1/m sum [y log p + (1-y) log(1-p)] (no clamping needed: all p in [0.05, 0.91]).
+# Suggested tolerance: exact for counts, relative 1e-12 otherwise.
+tensor in.y 1 12
+1 0 1 1 0 0
+1 0 0 1 0 0
+tensor in.prob 1 12
+0.91000000000000003 0.12 0.5 0.34999999999999998 0.29999999999999999 0.62
+0.080000000000000002 0.45000000000000001 0.050000000000000003 0.77000000000000002 0.28999999999999998 0.51000000000000001
+param in.threshold_t50 0.5
+tensor out.yhat_t50 1 12
+1 0 1 0 0 1
+0 0 0 1 0 1
+param out.TP_t50 3
+param out.FP_t50 2
+param out.FN_t50 2
+param out.TN_t50 5
+tensor out.confusion_t50 2 2 2
+5 2 2 3
+param out.accuracy_t50 0.66666666666666663
+param out.precision_t50 0.59999999999999998
+param out.recall_t50 0.59999999999999998
+param out.f1_t50 0.59999999999999998
+param in.threshold_t30 0.29999999999999999
+tensor out.yhat_t30 1 12
+1 0 1 1 1 1
+0 1 0 1 0 1
+param out.TP_t30 4
+param out.FP_t30 4
+param out.FN_t30 1
+param out.TN_t30 3
+tensor out.confusion_t30 2 2 2
+3 4 1 4
+param out.accuracy_t30 0.58333333333333337
+param out.precision_t30 0.5
+param out.recall_t30 0.80000000000000004
+param out.f1_t30 0.61538461538461542
+param out.log_loss 0.64845301888752194

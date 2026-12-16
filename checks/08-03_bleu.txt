@@ -1,0 +1,107 @@
+# 08-03 Step 10 (BLEU) unit tests. Tokens: lowercase, then split on whitespace (word-level BLEU).
+# Modified n-gram precision p_n = sum_g min(count_cand(g), max_r count_r(g)) / (number of cand n-grams).
+# BLEU-4, uniform weights 1/4, NO smoothing: if any clipped count is 0 the BLEU is 0 (the p_n are still
+# reported). BP = 1 if c > r else exp(1 - r/c), r = reference length closest to c; on a tie (equal
+# distance above and below) the SHORTER reference is used (as NLTK / the usual BLEU scripts do).
+# Sentence-level: out.<case>_clip[n-1], out.<case>_total[n-1] for n = 1..4, c, r, BP, BLEU.
+# Corpus-level (cases course, short, partial as a 3-sentence corpus): sum the clipped counts and totals
+# over sentences per n, sum c and r over sentences, then one BP and one geometric mean. It is NOT the
+# mean of the sentence BLEUs (out.corpus_mean_sentence_bleu shows that different number).
+# Hand-countable values: papineni p1 = 2/7; course p1 = 5/7, p2 = 4/6, p3 = 2/5, p4 = 1/4;
+# identical -> BLEU 1; short (c = 5 < r = 6) -> BP = exp(-0.2).
+# tie: c = 6, references of length 5 and 7 -> r = 5, BP = 1 (with the longer one, BP = exp(1 - 7/6)).
+# Tolerance: 1e-12.
+# ---- papineni ----
+text in.papineni_candidate the the the the the the the
+text in.papineni_ref0 The cat is on the mat
+text in.papineni_ref1 There is a cat on the mat
+tensor out.papineni_clip 1 4
+2 0 0 0
+tensor out.papineni_total 1 4
+7 6 5 4
+tensor out.papineni_p 1 4
+0.2857142857142857 0 0 0
+param out.papineni_c 7
+param out.papineni_r 7
+param out.papineni_bp 1
+param out.papineni_bleu 0
+# ---- course ----
+text in.course_candidate the cat the cat on the mat
+text in.course_ref0 The cat is on the mat
+text in.course_ref1 There is a cat on the mat
+tensor out.course_clip 1 4
+5 4 2 1
+tensor out.course_total 1 4
+7 6 5 4
+tensor out.course_p 1 4
+0.7142857142857143 0.66666666666666663 0.40000000000000002 0.25
+param out.course_c 7
+param out.course_r 7
+param out.course_bp 1
+param out.course_bleu 0.46713797772820009
+# ---- identical ----
+text in.identical_candidate There is a cat on the mat
+text in.identical_ref0 The cat is on the mat
+text in.identical_ref1 There is a cat on the mat
+tensor out.identical_clip 1 4
+7 6 5 4
+tensor out.identical_total 1 4
+7 6 5 4
+tensor out.identical_p 1 4
+1 1 1 1
+param out.identical_c 7
+param out.identical_r 7
+param out.identical_bp 1
+param out.identical_bleu 1
+# ---- short ----
+text in.short_candidate the cat on the mat
+text in.short_ref0 The cat is on the mat
+text in.short_ref1 There is a cat on the mat
+tensor out.short_clip 1 4
+5 4 2 1
+tensor out.short_total 1 4
+5 4 3 2
+tensor out.short_p 1 4
+1 1 0.66666666666666663 0.5
+param out.short_c 5
+param out.short_r 6
+param out.short_bp 0.81873075307798193
+param out.short_bleu 0.62210084312905312
+# ---- tie ----
+text in.tie_candidate the cat sat on the mat
+text in.tie_ref0 the cat sat on mat
+text in.tie_ref1 a cat was sitting on the mat
+tensor out.tie_clip 1 4
+5 5 3 1
+tensor out.tie_total 1 4
+6 5 4 3
+tensor out.tie_p 1 4
+0.83333333333333337 1 0.75 0.33333333333333331
+param out.tie_c 6
+param out.tie_r 5
+param out.tie_bp 1
+param out.tie_bleu 0.67560007740351724
+# ---- partial ----
+text in.partial_candidate a cat is sitting on the red mat today
+text in.partial_ref0 a cat is sitting on the mat
+text in.partial_ref1 there is a cat sitting on the red mat
+tensor out.partial_clip 1 4
+8 7 6 5
+tensor out.partial_total 1 4
+9 8 7 6
+tensor out.partial_p 1 4
+0.88888888888888884 0.875 0.8571428571428571 0.83333333333333337
+param out.partial_c 9
+param out.partial_r 9
+param out.partial_bp 1
+param out.partial_bleu 0.86334002137045052
+# ---- corpus = [course, short, partial] ----
+tensor out.corpus_clip 1 4
+18 15 10 7
+tensor out.corpus_total 1 4
+21 18 15 12
+param out.corpus_c 21
+param out.corpus_r 22
+param out.corpus_bp 0.95349695483347663
+param out.corpus_bleu 0.69221927028304875
+param out.corpus_mean_sentence_bleu 0.6508596140759012

@@ -1,0 +1,43 @@
+# 05-01 Step 4: fan computation and initialization scales (no randomness: check your formulas).
+# Weight shapes: Linear [out, in]; Conv [C_out, C_in, kH, kW] (07-01).
+#   fan_in  = in            (Linear) | C_in * kH * kW   (Conv)
+#   fan_out = out           (Linear) | C_out * kH * kW  (Conv; PyTorch's convention - the guide only fixes fan_in)
+#   he_std            = sqrt(2 / fan_in)                 (he_normal_)
+#   xavier_std        = sqrt(2 / (fan_in + fan_out))     (xavier_normal_, Glorot)
+#   xavier_uniform_a  = sqrt(6 / (fan_in + fan_out))     (uniform on [-a, a])
+#   lecun_std         = sqrt(1 / fan_in)                 (the course's "Xavier" for tanh, Background (1))
+# For each shape NAME: in.shape.NAME (tensor of dims), out.NAME.fan_in, .fan_out, .he_std, .xavier_std,
+# .xavier_uniform_a, .lecun_std. A sample of a [512,1024] weight should match its std within a few percent.
+# Tolerance: 1e-12 relative (these are pure formulas).
+tensor in.shape.linear_512x1024 1 2
+512 1024
+param out.linear_512x1024.fan_in 1024
+param out.linear_512x1024.fan_out 512
+param out.linear_512x1024.he_std 0.044194173824159223
+param out.linear_512x1024.xavier_std 0.036084391824351608
+param out.linear_512x1024.xavier_uniform_a 0.0625
+param out.linear_512x1024.lecun_std 0.03125
+tensor in.shape.linear_10x784 1 2
+10 784
+param out.linear_10x784.fan_in 784
+param out.linear_10x784.fan_out 10
+param out.linear_10x784.he_std 0.050507627227610534
+param out.linear_10x784.xavier_std 0.050188561322849559
+param out.linear_10x784.xavier_uniform_a 0.086929138169961701
+param out.linear_10x784.lecun_std 0.035714285714285712
+tensor in.shape.conv_16x6x5x5 1 4
+16 6 5 5
+param out.conv_16x6x5x5.fan_in 150
+param out.conv_16x6x5x5.fan_out 400
+param out.conv_16x6x5x5.he_std 0.11547005383792516
+param out.conv_16x6x5x5.xavier_std 0.060302268915552723
+param out.conv_16x6x5x5.xavier_uniform_a 0.10444659357341871
+param out.conv_16x6x5x5.lecun_std 0.081649658092772609
+tensor in.shape.conv_6x1x5x5 1 4
+6 1 5 5
+param out.conv_6x1x5x5.fan_in 25
+param out.conv_6x1x5x5.fan_out 150
+param out.conv_6x1x5x5.he_std 0.28284271247461901
+param out.conv_6x1x5x5.xavier_std 0.10690449676496976
+param out.conv_6x1x5x5.xavier_uniform_a 0.18516401995451029
+param out.conv_6x1x5x5.lecun_std 0.20000000000000001

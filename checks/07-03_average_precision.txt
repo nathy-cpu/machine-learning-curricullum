@@ -1,0 +1,73 @@
+# 07-03 Step 3: AP per class and mAP@0.5 over a 3-image "dev set".
+# in.gts [8,6]: rows (image_id, class, x1, y1, x2, y2); in.dets [11,7]: rows (image_id, class, score, x1, y1, x2, y2).
+# Boxes: corner format, normalized, multiples of 1/64. All scores distinct.
+# Matching (per class, PASCAL VOC rule): sort that class's detections by score over ALL images (descending); for
+# each detection take the GT box of the same class in the same image with the highest IoU; it is a TP if that IoU
+# >= 0.5 and that GT box is not yet matched, else FP (duplicates are FPs).
+# (In this example no detection has IoU >= 0.5 with two GT boxes and no IoU is within 0.02 of 0.5, so the
+# "best-IoU GT" rule and the looser "any unmatched GT" rule give the same result.)
+# AP = all-point interpolated area (PASCAL VOC 2010+): precision made non-increasing from right to left
+# (p_interp(r) = max precision at recall >= r), then summed over the recall steps.
+# For class C: out.order.C = indices into in.dets in score order; out.tp.C (1/0 per ranked detection);
+# out.precision.C, out.recall.C (cumulative, per ranked detection); out.ap.C.
+# Class 2 has one GT and no detections -> AP = 0 and it still counts in the mean.
+# out.map = mean of AP over classes 0, 1, 2 (classes that have at least one GT).
+# out.ap_11point.C: VOC2007 11-point interpolation, for reference only (NOT what the guide uses).
+# Expected class 0: TP TP FP(duplicate) FP(IoU 0.25) TP TP FP TP.
+# Tolerance: 1e-6 (float) / 1e-12 (double).
+tensor in.gts 2 8 6
+0 0 0.09375 0.09375 0.40625 0.40625
+0 0 0.59375 0.59375 0.90625 0.953125
+1 0 0.203125 0.296875 0.5 0.703125
+2 0 0.046875 0.5 0.296875 0.796875
+2 0 0.546875 0.09375 0.84375 0.34375
+0 1 0.625 0.09375 0.9375 0.3125
+2 1 0.3125 0.3125 0.625 0.625
+1 2 0.03125 0.03125 0.1875 0.1875
+tensor in.dets 2 11 7
+0 0 0.94999999999999996 0.109375 0.078125 0.421875
+0.390625 1 0 0.90000000000000002 0.21875 0.3125
+0.515625 0.6875 0 0 0.84999999999999998 0.125
+0.140625 0.4375 0.4375 2 0 0.80000000000000004
+0.15625 0.59375 0.40625 0.875 2 0
+0.69999999999999996 0.5625 0.125 0.859375 0.375 0
+0 0.59999999999999998 0.625 0.640625 0.953125 0.984375
+1 0 0.40000000000000002 0.703125 0.078125 0.9375
+0.3125 2 0 0.29999999999999999 0.0625 0.515625
+0.28125 0.78125 2 1 0.88 0.328125
+0.34375 0.640625 0.640625 0 1 0.75
+0.03125 0.625 0.3125 0.9375 0 1
+0.5 0.640625 0.109375 0.90625 0.34375
+param out.num_dets.0 8
+param out.num_gt.0 5
+tensor out.order.0 1 8
+0 1 2 3 4 5
+6 7
+tensor out.tp.0 1 8
+1 1 0 0 1 1
+0 1
+tensor out.precision.0 1 8
+1 1 0.66666666666666663 0.5 0.59999999999999998 0.66666666666666663
+0.5714285714285714 0.625
+tensor out.recall.0 1 8
+0.20000000000000001 0.40000000000000002 0.40000000000000002 0.40000000000000002 0.59999999999999998 0.80000000000000004
+0.80000000000000004 1
+param out.ap.0 0.79166666666666674
+param out.ap_11point.0 0.81060606060606033
+param out.num_dets.1 3
+param out.num_gt.1 2
+tensor out.order.1 1 3
+8 9 10
+tensor out.tp.1 1 3
+1 0 1
+tensor out.precision.1 1 3
+1 0.5 0.66666666666666663
+tensor out.recall.1 1 3
+0.5 0.5 1
+param out.ap.1 0.83333333333333326
+param out.ap_11point.1 0.84848484848484829
+param out.num_dets.2 0
+param out.num_gt.2 1
+param out.ap.2 0
+param out.ap_11point.2 0
+param out.map 0.54166666666666663

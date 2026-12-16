@@ -1,0 +1,49 @@
+# 07-03 Step 2: greedy non-max suppression on one image. in.boxes [9,4] corner format (x1,y1,x2,y2), normalized,
+# in.scores [9] (all distinct), in.classes [9]. IoU threshold 0.5: a remaining box is DISCARDED if IoU >= 0.5 with the
+# selected box. (No IoU in this example is within 0.02 of 0.5, so >= vs > does not matter here.)
+# Kept indices (0-based), listed in selection order (= descending score):
+#   out.keep_agnostic: one NMS over all boxes, classes ignored.
+#   out.keep_per_class: NMS separately per class (a box is only suppressed by a kept box of its own class), merged and
+#     listed by descending score. Box 2 (class 1) survives here although it overlaps box 0 (class 0).
+#   out.keep_per_class_thr: first drop boxes with score <= 0.6 (the course's p_c threshold), then per-class NMS.
+# Note box 8: it overlaps box 1 with IoU > 0.5, but box 1 is suppressed by box 0 first, so box 8 is kept (greedy order
+# matters; a pairwise "suppress anything overlapping a higher-scored box" rule is wrong).
+# out.iou_matrix [9,9] = pairwise IoU (for debugging).
+# Tie-break (not exercised: scores are distinct): equal scores keep the lower index first.
+# Tolerance: exact indices; IoU matrix 1e-6.
+tensor in.boxes 2 9 4
+0.15625 0.15625 0.46875 0.46875 0.1875 0.171875
+0.484375 0.5 0.171875 0.1875 0.484375 0.484375
+0.78125 0.78125 0.9375 0.96875 0.8125 0.765625
+0.953125 0.9375 0.625 0.15625 0.859375 0.390625
+0.203125 0.203125 0.515625 0.515625 0.375 0.375
+0.6875 0.6875 0.21875 0.234375 0.515625 0.5625
+tensor in.scores 1 9
+0.90000000000000002 0.80000000000000004 0.69999999999999996 0.84999999999999998 0.65000000000000002 0.55000000000000004
+0.62 0.75 0.5
+tensor in.classes 1 9
+0 0 1 0 0 1
+0 0 0
+param in.iou_threshold 0.5
+param in.score_threshold 0.59999999999999998
+tensor out.keep_agnostic 1 5
+0 3 7 5 8
+tensor out.keep_per_class 1 6
+0 3 7 2 5 8
+tensor out.keep_per_class_thr 1 4
+0 3 7 2
+tensor out.iou_matrix 2 9 9
+1 0.74835886214442016 0.78082191780821919 0 0 0
+0.56555772994129161 0.04712041884816754 0.42933810375670839 0.74835886214442016 1 0.86363636363636365
+0 0 0 0.74835886214442016 0.075370121130551818 0.5677799607072691
+0.78082191780821919 0.86363636363636365 1 0 0 0
+0.71052631578947367 0.067031463748290013 0.53648915187376722 0 0 0
+1 0.57553956834532372 0 0 0 0
+0 0 0 0.57553956834532372 1 0
+0 0 0 0 0 0
+0 0 1 0 0.0064412238325281803 0
+0.56555772994129161 0.74835886214442016 0.71052631578947367 0 0 0
+1 0.11265646731571627 0.74835886214442016 0.04712041884816754 0.075370121130551818 0.067031463748290013
+0 0 0.0064412238325281803 0.11265646731571627 1 0.15629522431259044
+0.42933810375670839 0.5677799607072691 0.53648915187376722 0 0 0
+0.74835886214442016 0.15629522431259044 1

@@ -1,0 +1,45 @@
+# 09-02 Step 12: Levenshtein edit distance (case-sensitive, byte-wise).
+# For k = 0..13: text in.a_k and in.b_k are the two words; out.dist[k] = unit-cost distance (insert = delete =
+# substitute = 1; no transpositions, so "ab" vs "ba" is 2).
+# out.dist_weighted[k]: same, but substituting a confusable pair costs 0.5. ASSUMPTION (the guide leaves the
+# set and cost open): confusable pairs are {O, 0} (letter O / digit zero) and {I, 1} (capital i / digit one),
+# uppercase only, both directions; insert/delete still cost 1.
+# Extra cases (not in the list because text values cannot be empty): d("", "abc") = 3, d("", "") = 0.
+# Checked with two independent implementations (DP table and memoized recursion) and symmetry.
+# Suggested tolerance: exact.
+text in.a_0 kitten
+text in.b_0 sitting
+text in.a_1 flaw
+text in.b_1 lawn
+text in.a_2 intention
+text in.b_2 execution
+text in.a_3 sunday
+text in.b_3 saturday
+text in.a_4 abc
+text in.b_4 abc
+text in.a_5 ab
+text in.b_5 ba
+text in.a_6 a
+text in.b_6 abc
+text in.a_7 HOUSE
+text in.b_7 H0USE
+text in.a_8 CITY
+text in.b_8 C1TY
+text in.a_9 B00K
+text in.b_9 BOOK
+text in.a_10 HOUSE
+text in.b_10 MOUSE
+text in.a_11 L1GHT
+text in.b_11 LIGHT
+text in.a_12 OIL
+text in.b_12 0IL1
+text in.a_13 STREET
+text in.b_13 STRE3T
+tensor out.dist 1 14
+3 2 5 3 0 2
+2 1 1 2 1 1
+2 1
+tensor out.dist_weighted 1 14
+3 2 5 3 0 2
+2 0.5 0.5 1 1 0.5
+1.5 1

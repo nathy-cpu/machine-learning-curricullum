@@ -1,0 +1,61 @@
+# 09-01 Step 6: one simplified-SMO pair update (CS229 notation, as in the guide's derivation).
+# in.X (6 x 2), in.y in {-1,+1}, Gaussian kernel with sigma = 1 (K = exp(-||x-z||^2/(2 sigma^2))), C = 1.
+# Current state: in.alpha (sum_i alpha_i y_i = 0), in.b. out.K = kernel matrix (6 x 6).
+# f(x_k) = sum_i alpha_i y_i K_ik + b -> out.f; E_k = f(x_k) - y_k -> out.E (computed with the CURRENT alpha, b).
+# For a pair (i, j) (both pairs start from the SAME in.alpha / in.b):
+#   L, H: if y_i != y_j: L = max(0, a_j - a_i), H = min(C, C + a_j - a_i); else L = max(0, a_i + a_j - C), H = min(C, a_i + a_j)
+#   eta = 2 K_ij - K_ii - K_jj (< 0)
+#   alpha_j_unclipped = a_j - y_j (E_i - E_j)/eta, alpha_j_new = clip to [L, H]
+#   alpha_i_new = a_i + y_i y_j (a_j - alpha_j_new)
+#   b1 = b - E_i - y_i (alpha_i_new - a_i) K_ii - y_j (alpha_j_new - a_j) K_ij
+#   b2 = b - E_j - y_i (alpha_i_new - a_i) K_ij - y_j (alpha_j_new - a_j) K_jj
+#   b_new = b1 if 0 < alpha_i_new < C, else b2 if 0 < alpha_j_new < C, else (b1 + b2)/2; out.*_b_case = 1/2/3.
+# Pair A (out.A_*): no clipping, b1 case. Pair B (out.B_*): alpha_j is clipped to L or H.
+# in.A_i, in.A_j, in.B_i, in.B_j are 0-based indices. Generator verified: alpha_j_new maximizes the dual W along
+# the constraint segment, sum alpha y stays 0, and the KKT equality y f(x) = 1 holds for the interior multiplier.
+# Suggested tolerance: relative 1e-12.
+tensor in.X 2 6 2
+0.64300000000000002 1.1040000000000001 -0.35699999999999998 0.90399999999999991 -1.4770000000000001 -0.874
+-0.13200000000000001 1.1160000000000001 -1.1219999999999999 1.798 1.675 -0.50700000000000001
+tensor in.y 1 6
+1 1 -1 -1 1 -1
+tensor in.alpha 1 6
+0.29999999999999999 0 0.5 0.20000000000000001 1 0.59999999999999998
+param in.b -0.14999999999999999
+param in.C 1
+param in.sigma 1
+tensor out.K 2 6 6
+1 0.59452054797019438 0.014944050772261235 0.74053343083022327 0.16555852852608099 0.16038589882124737
+0.59452054797019438 1 0.10993763813483609 0.9533392095420955 0.50045855041999032 0.0468889846493366
+0.014944050772261235 0.10993763813483609 1 0.055879231353164339 0.026441923950120631 0.0065068715431276401
+0.74053343083022327 0.9533392095420955 0.055879231353164339 1 0.48548251806699599 0.052355986128419109
+0.16555852852608099 0.50045855041999032 0.026441923950120631 0.48548251806699599 1 0.0014044394833931527
+0.16038589882124737 0.0468889846493366 0.0065068715431276401 0.052355986128419109 0.0014044394833931527 1
+tensor out.f 1 6
+0.063748277681157289 0.25504466304560947 -0.6341548300147104 0.29828933996242935 0.78850742927932882 -0.71420442386748029
+tensor out.E 1 6
+-0.93625172231884268 -0.74495533695439053 0.3658451699852896 1.2982893399624293 -0.21149257072067118 0.28579557613251971
+param in.A_i 0
+param in.A_j 4
+param out.A_L 0.30000000000000004
+param out.A_H 1
+param out.A_eta -1.668882942947838
+param out.A_alpha_j_unclipped 0.56572199706350268
+param out.A_alpha_j_new 0.56572199706350268
+param out.A_alpha_i_new 0.73427800293649725
+param out.A_b1 0.42387214651975696
+param out.A_b2 0.42387214651975691
+param out.A_b_new 0.42387214651975696
+param out.A_b_case 1
+param in.B_i 0
+param in.B_j 2
+param out.B_L 0.20000000000000001
+param out.B_H 1
+param out.B_eta -1.9701118984554775
+param out.B_alpha_j_unclipped 1.1609253481109101
+param out.B_alpha_j_new 1
+param out.B_alpha_i_new 0.80000000000000004
+param out.B_b1 0.29372374770497328
+param out.B_b2 -0.023317195371420185
+param out.B_b_new 0.29372374770497328
+param out.B_b_case 1
